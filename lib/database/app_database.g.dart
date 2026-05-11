@@ -580,8 +580,24 @@ class $ExpenseItemsTable extends ExpenseItems
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _labelMeta = const VerificationMeta('label');
   @override
-  List<GeneratedColumn> get $columns => [id, expenseId, code, name, price];
+  late final GeneratedColumn<String> label = GeneratedColumn<String>(
+    'label',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    expenseId,
+    code,
+    name,
+    price,
+    label,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -623,6 +639,12 @@ class $ExpenseItemsTable extends ExpenseItems
         price.isAcceptableOrUnknown(data['price']!, _priceMeta),
       );
     }
+    if (data.containsKey('label')) {
+      context.handle(
+        _labelMeta,
+        label.isAcceptableOrUnknown(data['label']!, _labelMeta),
+      );
+    }
     return context;
   }
 
@@ -652,6 +674,10 @@ class $ExpenseItemsTable extends ExpenseItems
         DriftSqlType.double,
         data['${effectivePrefix}price'],
       ),
+      label: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label'],
+      ),
     );
   }
 
@@ -667,12 +693,14 @@ class ExpenseItem extends DataClass implements Insertable<ExpenseItem> {
   final String? code;
   final String? name;
   final double? price;
+  final String? label;
   const ExpenseItem({
     required this.id,
     required this.expenseId,
     this.code,
     this.name,
     this.price,
+    this.label,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -688,6 +716,9 @@ class ExpenseItem extends DataClass implements Insertable<ExpenseItem> {
     if (!nullToAbsent || price != null) {
       map['price'] = Variable<double>(price);
     }
+    if (!nullToAbsent || label != null) {
+      map['label'] = Variable<String>(label);
+    }
     return map;
   }
 
@@ -700,6 +731,9 @@ class ExpenseItem extends DataClass implements Insertable<ExpenseItem> {
       price: price == null && nullToAbsent
           ? const Value.absent()
           : Value(price),
+      label: label == null && nullToAbsent
+          ? const Value.absent()
+          : Value(label),
     );
   }
 
@@ -714,6 +748,7 @@ class ExpenseItem extends DataClass implements Insertable<ExpenseItem> {
       code: serializer.fromJson<String?>(json['code']),
       name: serializer.fromJson<String?>(json['name']),
       price: serializer.fromJson<double?>(json['price']),
+      label: serializer.fromJson<String?>(json['label']),
     );
   }
   @override
@@ -725,6 +760,7 @@ class ExpenseItem extends DataClass implements Insertable<ExpenseItem> {
       'code': serializer.toJson<String?>(code),
       'name': serializer.toJson<String?>(name),
       'price': serializer.toJson<double?>(price),
+      'label': serializer.toJson<String?>(label),
     };
   }
 
@@ -734,12 +770,14 @@ class ExpenseItem extends DataClass implements Insertable<ExpenseItem> {
     Value<String?> code = const Value.absent(),
     Value<String?> name = const Value.absent(),
     Value<double?> price = const Value.absent(),
+    Value<String?> label = const Value.absent(),
   }) => ExpenseItem(
     id: id ?? this.id,
     expenseId: expenseId ?? this.expenseId,
     code: code.present ? code.value : this.code,
     name: name.present ? name.value : this.name,
     price: price.present ? price.value : this.price,
+    label: label.present ? label.value : this.label,
   );
   ExpenseItem copyWithCompanion(ExpenseItemsCompanion data) {
     return ExpenseItem(
@@ -748,6 +786,7 @@ class ExpenseItem extends DataClass implements Insertable<ExpenseItem> {
       code: data.code.present ? data.code.value : this.code,
       name: data.name.present ? data.name.value : this.name,
       price: data.price.present ? data.price.value : this.price,
+      label: data.label.present ? data.label.value : this.label,
     );
   }
 
@@ -758,13 +797,14 @@ class ExpenseItem extends DataClass implements Insertable<ExpenseItem> {
           ..write('expenseId: $expenseId, ')
           ..write('code: $code, ')
           ..write('name: $name, ')
-          ..write('price: $price')
+          ..write('price: $price, ')
+          ..write('label: $label')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, expenseId, code, name, price);
+  int get hashCode => Object.hash(id, expenseId, code, name, price, label);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -773,7 +813,8 @@ class ExpenseItem extends DataClass implements Insertable<ExpenseItem> {
           other.expenseId == this.expenseId &&
           other.code == this.code &&
           other.name == this.name &&
-          other.price == this.price);
+          other.price == this.price &&
+          other.label == this.label);
 }
 
 class ExpenseItemsCompanion extends UpdateCompanion<ExpenseItem> {
@@ -782,12 +823,14 @@ class ExpenseItemsCompanion extends UpdateCompanion<ExpenseItem> {
   final Value<String?> code;
   final Value<String?> name;
   final Value<double?> price;
+  final Value<String?> label;
   const ExpenseItemsCompanion({
     this.id = const Value.absent(),
     this.expenseId = const Value.absent(),
     this.code = const Value.absent(),
     this.name = const Value.absent(),
     this.price = const Value.absent(),
+    this.label = const Value.absent(),
   });
   ExpenseItemsCompanion.insert({
     this.id = const Value.absent(),
@@ -795,6 +838,7 @@ class ExpenseItemsCompanion extends UpdateCompanion<ExpenseItem> {
     this.code = const Value.absent(),
     this.name = const Value.absent(),
     this.price = const Value.absent(),
+    this.label = const Value.absent(),
   }) : expenseId = Value(expenseId);
   static Insertable<ExpenseItem> custom({
     Expression<int>? id,
@@ -802,6 +846,7 @@ class ExpenseItemsCompanion extends UpdateCompanion<ExpenseItem> {
     Expression<String>? code,
     Expression<String>? name,
     Expression<double>? price,
+    Expression<String>? label,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -809,6 +854,7 @@ class ExpenseItemsCompanion extends UpdateCompanion<ExpenseItem> {
       if (code != null) 'code': code,
       if (name != null) 'name': name,
       if (price != null) 'price': price,
+      if (label != null) 'label': label,
     });
   }
 
@@ -818,6 +864,7 @@ class ExpenseItemsCompanion extends UpdateCompanion<ExpenseItem> {
     Value<String?>? code,
     Value<String?>? name,
     Value<double?>? price,
+    Value<String?>? label,
   }) {
     return ExpenseItemsCompanion(
       id: id ?? this.id,
@@ -825,6 +872,7 @@ class ExpenseItemsCompanion extends UpdateCompanion<ExpenseItem> {
       code: code ?? this.code,
       name: name ?? this.name,
       price: price ?? this.price,
+      label: label ?? this.label,
     );
   }
 
@@ -846,6 +894,9 @@ class ExpenseItemsCompanion extends UpdateCompanion<ExpenseItem> {
     if (price.present) {
       map['price'] = Variable<double>(price.value);
     }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
     return map;
   }
 
@@ -856,7 +907,8 @@ class ExpenseItemsCompanion extends UpdateCompanion<ExpenseItem> {
           ..write('expenseId: $expenseId, ')
           ..write('code: $code, ')
           ..write('name: $name, ')
-          ..write('price: $price')
+          ..write('price: $price, ')
+          ..write('label: $label')
           ..write(')'))
         .toString();
   }
@@ -1248,6 +1300,7 @@ typedef $$ExpenseItemsTableCreateCompanionBuilder =
       Value<String?> code,
       Value<String?> name,
       Value<double?> price,
+      Value<String?> label,
     });
 typedef $$ExpenseItemsTableUpdateCompanionBuilder =
     ExpenseItemsCompanion Function({
@@ -1256,6 +1309,7 @@ typedef $$ExpenseItemsTableUpdateCompanionBuilder =
       Value<String?> code,
       Value<String?> name,
       Value<double?> price,
+      Value<String?> label,
     });
 
 final class $$ExpenseItemsTableReferences
@@ -1308,6 +1362,11 @@ class $$ExpenseItemsTableFilterComposer
 
   ColumnFilters<double> get price => $composableBuilder(
     column: $table.price,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get label => $composableBuilder(
+    column: $table.label,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1364,6 +1423,11 @@ class $$ExpenseItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ExpensesTableOrderingComposer get expenseId {
     final $$ExpensesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -1408,6 +1472,9 @@ class $$ExpenseItemsTableAnnotationComposer
 
   GeneratedColumn<double> get price =>
       $composableBuilder(column: $table.price, builder: (column) => column);
+
+  GeneratedColumn<String> get label =>
+      $composableBuilder(column: $table.label, builder: (column) => column);
 
   $$ExpensesTableAnnotationComposer get expenseId {
     final $$ExpensesTableAnnotationComposer composer = $composerBuilder(
@@ -1466,12 +1533,14 @@ class $$ExpenseItemsTableTableManager
                 Value<String?> code = const Value.absent(),
                 Value<String?> name = const Value.absent(),
                 Value<double?> price = const Value.absent(),
+                Value<String?> label = const Value.absent(),
               }) => ExpenseItemsCompanion(
                 id: id,
                 expenseId: expenseId,
                 code: code,
                 name: name,
                 price: price,
+                label: label,
               ),
           createCompanionCallback:
               ({
@@ -1480,12 +1549,14 @@ class $$ExpenseItemsTableTableManager
                 Value<String?> code = const Value.absent(),
                 Value<String?> name = const Value.absent(),
                 Value<double?> price = const Value.absent(),
+                Value<String?> label = const Value.absent(),
               }) => ExpenseItemsCompanion.insert(
                 id: id,
                 expenseId: expenseId,
                 code: code,
                 name: name,
                 price: price,
+                label: label,
               ),
           withReferenceMapper: (p0) => p0
               .map(

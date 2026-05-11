@@ -1,16 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-class ExpenseGroupHeader extends StatelessWidget {
+import '../../../database/app_database.dart';
+import '../../../services/export_service.dart';
+
+class ExpenseGroupHeader extends ConsumerWidget {
   final DateTime date;
+  final List<Expense> expenses;
 
   const ExpenseGroupHeader({
     super.key,
     required this.date,
+    required this.expenses,
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
 
     return Container(
@@ -43,14 +49,44 @@ class ExpenseGroupHeader extends StatelessWidget {
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
             color: theme.colorScheme.secondary,
-            onPressed: () {
+            onPressed: () async {
               ScaffoldMessenger.of(context).clearSnackBars();
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Export functionality coming soon!'),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
+              
+              if (expenses.isEmpty) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('No expenses to export for this date.'),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+                return;
+              }
+
+              try {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Preparing CSV export...'),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+                
+                final exportService = ref.read(exportServiceProvider);
+                await exportService.exportExpensesToCsv(expenses, date);
+                
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Export failed: $e'),
+                      behavior: SnackBarBehavior.floating,
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                }
+              }
             },
           ),
         ],

@@ -53,6 +53,7 @@ class ExpenseService {
                 code: Value(item.code),
                 name: Value(item.name),
                 price: Value(item.price),
+                label: Value(item.label),
               ),
             );
       }
@@ -91,6 +92,7 @@ class ExpenseService {
                 code: Value(item.code),
                 name: Value(item.name),
                 price: Value(item.price),
+                label: Value(item.label),
               ),
             );
       }
@@ -106,5 +108,6 @@ class ExpenseItemPayload {
   final String? code;
   final String? name;
   final double? price;
-  ExpenseItemPayload({this.code, this.name, this.price});
+  final String? label;
+  ExpenseItemPayload({this.code, this.name, this.price, this.label});
 }

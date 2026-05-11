@@ -6,12 +6,18 @@ import '../../../providers/expense_provider.dart';
 class ItemEditData {
   final TextEditingController nameCtl;
   final TextEditingController priceCtl;
+  final TextEditingController labelCtl;
 
-  ItemEditData({required this.nameCtl, required this.priceCtl});
+  ItemEditData({
+    required this.nameCtl,
+    required this.priceCtl,
+    required this.labelCtl,
+  });
 
   void dispose() {
     nameCtl.dispose();
     priceCtl.dispose();
+    labelCtl.dispose();
   }
 }
 
@@ -76,8 +82,13 @@ class EditExpenseController
     for (var item in arg.items) {
       final nameCtl = TextEditingController(text: item.name ?? '');
       final priceCtl = TextEditingController(text: item.price?.toString() ?? '0.0');
+      final labelCtl = TextEditingController(text: item.label ?? '');
       priceCtl.addListener(_calculateTotal);
-      editingItems.add(ItemEditData(nameCtl: nameCtl, priceCtl: priceCtl));
+      editingItems.add(ItemEditData(
+        nameCtl: nameCtl,
+        priceCtl: priceCtl,
+        labelCtl: labelCtl,
+      ));
     }
 
     ref.onDispose(() {
@@ -111,8 +122,13 @@ class EditExpenseController
   void addItem() {
     final nameCtl = TextEditingController();
     final priceCtl = TextEditingController(text: '0.0');
+    final labelCtl = TextEditingController();
     priceCtl.addListener(_calculateTotal);
-    editingItems.add(ItemEditData(nameCtl: nameCtl, priceCtl: priceCtl));
+    editingItems.add(ItemEditData(
+      nameCtl: nameCtl,
+      priceCtl: priceCtl,
+      labelCtl: labelCtl,
+    ));
     state = state.copyWith(itemsCount: editingItems.length);
   }
 
@@ -146,7 +162,12 @@ class EditExpenseController
       final itemPayloads = editingItems.map((e) {
         final price = double.tryParse(e.priceCtl.text.trim()) ?? 0.0;
         final name = e.nameCtl.text.trim();
-        return ExpenseItemPayload(name: name, price: price);
+        final label = e.labelCtl.text.trim();
+        return ExpenseItemPayload(
+          name: name,
+          price: price,
+          label: label.isEmpty ? null : label,
+        );
       }).toList();
 
       await ref.read(expenseServiceProvider).updateExpense(

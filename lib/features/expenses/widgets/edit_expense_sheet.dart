@@ -130,12 +130,24 @@ class _EditExpenseSheetState extends ConsumerState<EditExpenseSheet> {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    TextFormField(
+                    DropdownMenu<String>(
                       controller: controller.paymentMethodController,
-                      decoration: const InputDecoration(
-                        labelText: 'Payment Method (e.g. ***1234)',
-                        prefixIcon: Icon(Icons.credit_card_rounded),
-                      ),
+                      expandedInsets: EdgeInsets.zero,
+                      label: const Text('Payment Method'),
+                      hintText: 'Select or type...',
+                      requestFocusOnTap: true,
+                      enableFilter: true,
+                      leadingIcon: const Icon(Icons.credit_card_rounded),
+                      dropdownMenuEntries: const [
+                        DropdownMenuEntry(value: '7355', label: '7355'),
+                        DropdownMenuEntry(value: '0102', label: '0102'),
+                        DropdownMenuEntry(value: '1033', label: '1033'),
+                      ],
+                      onSelected: (String? value) {
+                        if (value != null) {
+                          controller.paymentMethodController.text = value;
+                        }
+                      },
                     ),
                     const SizedBox(height: 24),
                     Text(
@@ -146,31 +158,45 @@ class _EditExpenseSheetState extends ConsumerState<EditExpenseSheet> {
                     ...controller.editingItems.asMap().entries.map((entry) {
                       final index = entry.key;
                       final item = entry.value;
-                      return Row(
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Expanded(
-                            flex: 3,
-                            child: TextFormField(
-                              controller: item.nameCtl,
-                              decoration: InputDecoration(labelText: 'Item ${index + 1} Name'),
+                          Row(
+                            children: [
+                              Expanded(
+                                flex: 3,
+                                child: TextFormField(
+                                  controller: item.nameCtl,
+                                  decoration: InputDecoration(labelText: 'Item ${index + 1} Name'),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                flex: 1,
+                                child: TextFormField(
+                                  controller: item.priceCtl,
+                                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                  decoration: const InputDecoration(labelText: 'Price'),
+                                ),
+                              ),
+                              if (controller.editingItems.length > 1)
+                                IconButton(
+                                  icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
+                                  onPressed: () => controller.removeItem(index),
+                                )
+                              else
+                                const SizedBox(width: 48),
+                            ],
+                          ),
+                          TextFormField(
+                            controller: item.labelCtl,
+                            decoration: const InputDecoration(
+                              labelText: 'Label (Optional)',
+                              prefixIcon: Icon(Icons.label_outline_rounded),
+                              isDense: true,
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            flex: 1,
-                            child: TextFormField(
-                              controller: item.priceCtl,
-                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                              decoration: const InputDecoration(labelText: 'Price'),
-                            ),
-                          ),
-                          if (controller.editingItems.length > 1)
-                            IconButton(
-                              icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
-                              onPressed: () => controller.removeItem(index),
-                            )
-                          else
-                            const SizedBox(width: 48),
+                          const SizedBox(height: 12),
                         ],
                       );
                     }),

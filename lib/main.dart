@@ -101,7 +101,7 @@ class HomePage extends ConsumerWidget {
                       SliverToBoxAdapter(
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                          child: ExpenseGroupHeader(date: date),
+                          child: ExpenseGroupHeader(date: date, expenses: groupedExpenses[date]!),
                         ),
                       ),
                       SliverPadding(

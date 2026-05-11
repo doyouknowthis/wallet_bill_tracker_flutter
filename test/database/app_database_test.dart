@@ -16,8 +16,8 @@ void main() {
   });
 
   group('AppDatabase schema and operations', () {
-    test('schemaVersion is 3', () {
-      expect(db.schemaVersion, equals(3));
+    test('schemaVersion is 4', () {
+      expect(db.schemaVersion, equals(4));
     });
 
     test('Expenses table applies default values on insert', () async {

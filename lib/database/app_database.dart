@@ -20,6 +20,7 @@ class ExpenseItems extends Table {
   TextColumn get code => text().nullable()();
   TextColumn get name => text().nullable()();
   RealColumn get price => real().nullable()();
+  TextColumn get label => text().nullable()();
 }
 
 @DriftDatabase(tables: [Expenses, ExpenseItems])
@@ -31,7 +32,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -49,6 +50,9 @@ class AppDatabase extends _$AppDatabase {
           await m.deleteTable(table.entityName);
         }
         await m.createAll();
+      } else if (from == 3) {
+        // v3 -> v4: Added 'label' to ExpenseItems
+        await m.addColumn(expenseItems, expenseItems.label);
       }
     },
   );

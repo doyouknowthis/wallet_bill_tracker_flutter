@@ -13,7 +13,7 @@ void main() {
         final today = DateTime(now.year, now.month, now.day);
 
         // Act
-        await pumpWrapped(tester, ExpenseGroupHeader(date: today));
+        await pumpWrapped(tester, ExpenseGroupHeader(date: today, expenses: const []));
 
         // Assert
         expect(find.text('Today'), findsOneWidget);
@@ -26,7 +26,7 @@ void main() {
             DateTime(yesterday.year, yesterday.month, yesterday.day);
 
         // Act
-        await pumpWrapped(tester, ExpenseGroupHeader(date: normalized));
+        await pumpWrapped(tester, ExpenseGroupHeader(date: normalized, expenses: const []));
 
         // Assert
         expect(find.text('Yesterday'), findsOneWidget);
@@ -37,7 +37,7 @@ void main() {
         final oldDate = DateTime(2024, 4, 10);
 
         // Act
-        await pumpWrapped(tester, ExpenseGroupHeader(date: oldDate));
+        await pumpWrapped(tester, ExpenseGroupHeader(date: oldDate, expenses: const []));
 
         // Assert — intl DateFormat.yMMMd() in US English locale
         expect(find.text('Apr 10, 2024'), findsOneWidget);
@@ -51,7 +51,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ExpenseGroupHeader(date: DateTime(2024, 4, 10)),
+              body: ExpenseGroupHeader(date: DateTime(2024, 4, 10), expenses: const []),
             ),
           ),
         );
@@ -61,8 +61,7 @@ void main() {
         await tester.tap(find.byIcon(Icons.download_rounded));
         await tester.pump(); // let SnackBar start animating
 
-        // Assert
-        expect(find.textContaining('coming soon'), findsOneWidget);
+        expect(find.textContaining('No expenses to export'), findsOneWidget);
       });
     });
   });
